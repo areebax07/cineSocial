@@ -13,6 +13,8 @@ import { CommentsModule } from './comments/comments.module.js';
 import { SocialModule } from './social/social.module.js';
 import { CommunitiesModule } from './communities/communities.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { CallsModule } from './calls/calls.module.js';
+import { ScreeningsModule } from './screenings/screenings.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,6 +38,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SocialModule,
     CommunitiesModule,
     ChatModule,
+    CallsModule,
+    ScreeningsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
