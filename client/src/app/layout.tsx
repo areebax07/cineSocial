@@ -6,6 +6,7 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { QueryProvider } from '@/providers/query-provider';
+import { AuthProvider } from '@/context/auth-context';
 
 const instrumentSerif = Instrument_Serif({
   weight: '400',
@@ -40,7 +41,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
     >
       <body className="min-h-screen bg-[#09090B] text-[#F4F4F6] selection:bg-[#E5A93B]/30 selection:text-[#E5A93B]">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );
