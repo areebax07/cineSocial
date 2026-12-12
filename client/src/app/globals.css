@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #09090b;
+  --bg-charcoal: #111114;
+  --bg-card: #18181c;
+  --accent-gold: #e5a93b;
+  --accent-crimson: #e11d48;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: #f4f4f6;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Subtle cinema scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e5a93b;
+}

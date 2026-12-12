@@ -14,6 +14,13 @@ import { UsersModule } from './users/users.module.js';
 import { TitlesModule } from './titles/titles.module.js';
 import { WatchlistModule } from './watchlist/watchlist.module.js';
 import { RecommendationsModule } from './recommendations/recommendations.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
+import { CommentsModule } from './comments/comments.module.js';
+import { SocialModule } from './social/social.module.js';
+import { CommunitiesModule } from './communities/communities.module.js';
+import { ChatModule } from './chat/chat.module.js';
+import { CallsModule } from './calls/calls.module.js';
+import { ScreeningsModule } from './screenings/screenings.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -31,6 +38,13 @@ AppModule = __decorate([
             TitlesModule,
             WatchlistModule,
             RecommendationsModule,
+            ReviewsModule,
+            CommentsModule,
+            SocialModule,
+            CommunitiesModule,
+            ChatModule,
+            CallsModule,
+            ScreeningsModule,
         ],
         controllers: [AppController],
         providers: [AppService],
