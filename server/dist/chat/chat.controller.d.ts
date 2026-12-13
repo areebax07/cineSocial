@@ -13,19 +13,19 @@ export declare class ChatController {
         created: boolean;
         participants: ({
             user: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
         } & {
             userId: string;
-            joinedAt: Date;
             conversationId: string;
+            joinedAt: Date;
         })[];
-        type: string;
         id: string;
-        createdAt: Date;
         name: string | null;
+        type: string;
+        createdAt: Date;
     }>;
     listConversations(req: any, dto: PaginationQueryDto): Promise<{
         page: number;
@@ -35,15 +35,15 @@ export declare class ChatController {
         items: {
             lastMessage: {
                 sender: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
                 sharedTitle: {
-                    type: string;
                     id: string;
                     name: string;
                     tmdbId: number;
+                    type: string;
                     releaseYear: number | null;
                     posterUrl: string | null;
                     tmdbRating: number | null;
@@ -52,45 +52,45 @@ export declare class ChatController {
                 id: string;
                 body: string;
                 conversationId: string;
-                sharedTitleId: string | null;
                 sentAt: Date;
                 senderId: string;
+                sharedTitleId: string | null;
                 editedAt: Date | null;
             };
             participants: ({
                 user: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
             } & {
                 userId: string;
-                joinedAt: Date;
                 conversationId: string;
+                joinedAt: Date;
             })[];
-            type: string;
             id: string;
-            createdAt: Date;
             name: string | null;
+            type: string;
+            createdAt: Date;
         }[];
     }>;
     addParticipants(req: any, id: string, dto: AddParticipantsDto): Promise<{
         participants: ({
             user: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
         } & {
             userId: string;
-            joinedAt: Date;
             conversationId: string;
+            joinedAt: Date;
         })[];
     } & {
-        type: string;
         id: string;
-        createdAt: Date;
         name: string | null;
+        type: string;
+        createdAt: Date;
     }>;
     leave(req: any, id: string): Promise<{
         message: string;
@@ -98,15 +98,15 @@ export declare class ChatController {
     messages(req: any, id: string, dto: ListMessagesDto): Promise<{
         items: ({
             sender: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
             sharedTitle: {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
                 tmdbRating: number | null;
@@ -115,24 +115,24 @@ export declare class ChatController {
             id: string;
             body: string;
             conversationId: string;
-            sharedTitleId: string | null;
             sentAt: Date;
             senderId: string;
+            sharedTitleId: string | null;
             editedAt: Date | null;
         })[];
         nextCursor: string | null;
     }>;
     editMessage(req: any, id: string, dto: UpdateMessageDto): Promise<{
         sender: {
-            displayName: string;
             id: string;
+            displayName: string;
             avatarUrl: string | null;
         };
         sharedTitle: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             releaseYear: number | null;
             posterUrl: string | null;
             tmdbRating: number | null;
@@ -141,9 +141,9 @@ export declare class ChatController {
         id: string;
         body: string;
         conversationId: string;
-        sharedTitleId: string | null;
         sentAt: Date;
         senderId: string;
+        sharedTitleId: string | null;
         editedAt: Date | null;
     }>;
     deleteMessage(req: any, id: string): Promise<{

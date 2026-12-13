@@ -8,6 +8,7 @@ import { AmbientBackdrop } from '@/components/layout/ambient-backdrop';
 import { CinemaDock } from '@/components/layout/cinema-dock';
 import { TopCommandBar } from '@/components/layout/top-command-bar';
 
+
 export default function MainAppLayout({
   children,
 }: {

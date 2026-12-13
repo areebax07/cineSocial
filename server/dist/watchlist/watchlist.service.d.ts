@@ -14,14 +14,14 @@ export declare class WatchlistService {
                     name: string;
                 };
             } & {
-                genreId: number;
                 titleId: string;
+                genreId: number;
             })[];
         } & {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -32,9 +32,9 @@ export declare class WatchlistService {
         };
     } & {
         id: string;
-        status: string;
         titleId: string;
         userId: string;
+        status: string;
         addedAt: Date;
     }>;
     getMyWatchlist(userId: string, status?: 'want_to_watch' | 'seen'): Promise<{
@@ -51,14 +51,14 @@ export declare class WatchlistService {
                         name: string;
                     };
                 } & {
-                    genreId: number;
                     titleId: string;
+                    genreId: number;
                 })[];
             } & {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 synopsis: string | null;
                 releaseYear: number | null;
                 runtime: number | null;
@@ -69,9 +69,9 @@ export declare class WatchlistService {
             };
         } & {
             id: string;
-            status: string;
             titleId: string;
             userId: string;
+            status: string;
             addedAt: Date;
         })[];
     }>;
@@ -82,10 +82,10 @@ export declare class WatchlistService {
     }>;
     updateStatus(userId: string, entryId: string, dto: UpdateWatchlistDto): Promise<{
         title: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -96,9 +96,9 @@ export declare class WatchlistService {
         };
     } & {
         id: string;
-        status: string;
         titleId: string;
         userId: string;
+        status: string;
         addedAt: Date;
     }>;
     removeFromWatchlist(userId: string, entryId: string): Promise<{
@@ -118,14 +118,14 @@ export declare class WatchlistService {
                         name: string;
                     };
                 } & {
-                    genreId: number;
                     titleId: string;
+                    genreId: number;
                 })[];
             } & {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 synopsis: string | null;
                 releaseYear: number | null;
                 runtime: number | null;
@@ -136,9 +136,9 @@ export declare class WatchlistService {
             };
         } & {
             id: string;
-            status: string;
             titleId: string;
             userId: string;
+            status: string;
             addedAt: Date;
         })[];
     }>;

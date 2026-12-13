@@ -13,6 +13,8 @@ import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-val
 export class DiscoverTitlesDto {
     type = 'movie';
     genreId;
+    country;
+    language;
     year;
     minRating;
     sortBy = 'popularity.desc';
@@ -30,6 +32,18 @@ __decorate([
     IsString(),
     __metadata("design:type", String)
 ], DiscoverTitlesDto.prototype, "genreId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'KR', description: 'ISO 3166-1 origin country code (e.g., US, KR, PK, IN, JP)' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], DiscoverTitlesDto.prototype, "country", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'ko', description: 'ISO 639-1 original language code (e.g., en, ko, ur, hi, ja)' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], DiscoverTitlesDto.prototype, "language", void 0);
 __decorate([
     ApiPropertyOptional({ example: 2024, description: 'Release or first-air year' }),
     IsOptional(),

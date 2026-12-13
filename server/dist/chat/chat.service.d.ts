@@ -18,20 +18,20 @@ export declare class ChatService {
         conversation: {
             participants: ({
                 user: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
             } & {
                 userId: string;
-                joinedAt: Date;
                 conversationId: string;
+                joinedAt: Date;
             })[];
         } & {
-            type: string;
             id: string;
-            createdAt: Date;
             name: string | null;
+            type: string;
+            createdAt: Date;
         };
         created: boolean;
     }>;
@@ -43,15 +43,15 @@ export declare class ChatService {
         items: {
             lastMessage: {
                 sender: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
                 sharedTitle: {
-                    type: string;
                     id: string;
                     name: string;
                     tmdbId: number;
+                    type: string;
                     releaseYear: number | null;
                     posterUrl: string | null;
                     tmdbRating: number | null;
@@ -60,46 +60,46 @@ export declare class ChatService {
                 id: string;
                 body: string;
                 conversationId: string;
-                sharedTitleId: string | null;
                 sentAt: Date;
                 senderId: string;
+                sharedTitleId: string | null;
                 editedAt: Date | null;
             };
             participants: ({
                 user: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
             } & {
                 userId: string;
-                joinedAt: Date;
                 conversationId: string;
+                joinedAt: Date;
             })[];
-            type: string;
             id: string;
-            createdAt: Date;
             name: string | null;
+            type: string;
+            createdAt: Date;
         }[];
     }>;
     addParticipants(userId: string, conversationId: string, userIds: string[]): Promise<{
         conversation: {
             participants: ({
                 user: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
             } & {
                 userId: string;
-                joinedAt: Date;
                 conversationId: string;
+                joinedAt: Date;
             })[];
         } & {
-            type: string;
             id: string;
-            createdAt: Date;
             name: string | null;
+            type: string;
+            createdAt: Date;
         };
         addedUserIds: string[];
     }>;
@@ -109,15 +109,15 @@ export declare class ChatService {
     getMessages(userId: string, conversationId: string, dto: ListMessagesDto): Promise<{
         items: ({
             sender: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
             sharedTitle: {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
                 tmdbRating: number | null;
@@ -126,24 +126,24 @@ export declare class ChatService {
             id: string;
             body: string;
             conversationId: string;
-            sharedTitleId: string | null;
             sentAt: Date;
             senderId: string;
+            sharedTitleId: string | null;
             editedAt: Date | null;
         })[];
         nextCursor: string | null;
     }>;
     sendMessage(userId: string, dto: SendMessageDto): Promise<{
         sender: {
-            displayName: string;
             id: string;
+            displayName: string;
             avatarUrl: string | null;
         };
         sharedTitle: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             releaseYear: number | null;
             posterUrl: string | null;
             tmdbRating: number | null;
@@ -152,23 +152,23 @@ export declare class ChatService {
         id: string;
         body: string;
         conversationId: string;
-        sharedTitleId: string | null;
         sentAt: Date;
         senderId: string;
+        sharedTitleId: string | null;
         editedAt: Date | null;
     }>;
     private getOwnMessage;
     editMessage(userId: string, id: string, dto: UpdateMessageDto): Promise<{
         sender: {
-            displayName: string;
             id: string;
+            displayName: string;
             avatarUrl: string | null;
         };
         sharedTitle: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             releaseYear: number | null;
             posterUrl: string | null;
             tmdbRating: number | null;
@@ -177,9 +177,9 @@ export declare class ChatService {
         id: string;
         body: string;
         conversationId: string;
-        sharedTitleId: string | null;
         sentAt: Date;
         senderId: string;
+        sharedTitleId: string | null;
         editedAt: Date | null;
     }>;
     deleteMessage(userId: string, id: string): Promise<{

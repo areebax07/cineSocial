@@ -161,9 +161,9 @@ export function CinemaAuthShell({
             </span>
           </Link>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5A93B]/35 bg-[#E5A93B]/15 px-3.5 py-1.5 font-mono-meta text-[11px] uppercase tracking-wider text-[#E5A93B] backdrop-blur-md">
+          {/* <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5A93B]/35 bg-[#E5A93B]/15 px-3.5 py-1.5 font-mono-meta text-[11px] uppercase tracking-wider text-[#E5A93B] backdrop-blur-md">
             <Sparkles className="h-3 w-3" /> Private Screening Club
-          </span>
+          </span> */}
         </div>
 
         {/* Center Editorial Headline & Interactive Live Trending Cards */}

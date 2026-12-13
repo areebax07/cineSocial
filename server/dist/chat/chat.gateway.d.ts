@@ -17,15 +17,15 @@ export declare class ChatGateway implements OnGatewayConnection {
         ok: boolean;
         message: {
             sender: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
             sharedTitle: {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
                 tmdbRating: number | null;
@@ -34,9 +34,9 @@ export declare class ChatGateway implements OnGatewayConnection {
             id: string;
             body: string;
             conversationId: string;
-            sharedTitleId: string | null;
             sentAt: Date;
             senderId: string;
+            sharedTitleId: string | null;
             editedAt: Date | null;
         };
     }>;

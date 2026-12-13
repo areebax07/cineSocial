@@ -9,30 +9,30 @@ export declare class ReviewsService {
     constructor(prisma: PrismaService, titlesService: TitlesService);
     private resolveTitleId;
     create(userId: string, dto: CreateReviewDto): Promise<{
-        user: {
-            displayName: string;
-            id: string;
-            avatarUrl: string | null;
-        };
-        title: {
-            type: string;
-            id: string;
-            name: string;
-            tmdbId: number;
-            posterUrl: string | null;
-        };
         _count: {
             comments: number;
             likes: number;
         };
+        title: {
+            id: string;
+            name: string;
+            tmdbId: number;
+            type: string;
+            posterUrl: string | null;
+        };
+        user: {
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
     } & {
         id: string;
-        createdAt: Date;
         updatedAt: Date;
         titleId: string;
         rating: number;
         userId: string;
         body: string;
+        createdAt: Date;
     }>;
     findAll(dto: ListReviewsDto, viewerId: string): Promise<{
         page: number;
@@ -41,82 +41,82 @@ export declare class ReviewsService {
         totalPages: number;
         items: {
             likedByMe: boolean;
-            user: {
-                displayName: string;
-                id: string;
-                avatarUrl: string | null;
-            };
-            title: {
-                type: string;
-                id: string;
-                name: string;
-                tmdbId: number;
-                posterUrl: string | null;
-            };
             _count: {
                 comments: number;
                 likes: number;
             };
+            title: {
+                id: string;
+                name: string;
+                tmdbId: number;
+                type: string;
+                posterUrl: string | null;
+            };
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
             id: string;
-            createdAt: Date;
             updatedAt: Date;
             titleId: string;
             rating: number;
             userId: string;
             body: string;
+            createdAt: Date;
         }[];
     }>;
     findOne(id: string, viewerId: string): Promise<{
         likedByMe: boolean;
-        user: {
-            displayName: string;
-            id: string;
-            avatarUrl: string | null;
-        };
-        title: {
-            type: string;
-            id: string;
-            name: string;
-            tmdbId: number;
-            posterUrl: string | null;
-        };
         _count: {
             comments: number;
             likes: number;
         };
+        title: {
+            id: string;
+            name: string;
+            tmdbId: number;
+            type: string;
+            posterUrl: string | null;
+        };
+        user: {
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
         id: string;
-        createdAt: Date;
         updatedAt: Date;
         titleId: string;
         rating: number;
         userId: string;
         body: string;
+        createdAt: Date;
     }>;
     update(userId: string, id: string, dto: UpdateReviewDto): Promise<{
-        user: {
-            displayName: string;
-            id: string;
-            avatarUrl: string | null;
-        };
-        title: {
-            type: string;
-            id: string;
-            name: string;
-            tmdbId: number;
-            posterUrl: string | null;
-        };
         _count: {
             comments: number;
             likes: number;
+        };
+        title: {
+            id: string;
+            name: string;
+            tmdbId: number;
+            type: string;
+            posterUrl: string | null;
+        };
+        user: {
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
         };
     } & {
         id: string;
-        createdAt: Date;
         updatedAt: Date;
         titleId: string;
         rating: number;
         userId: string;
         body: string;
+        createdAt: Date;
     }>;
     remove(userId: string, id: string): Promise<{
         message: string;

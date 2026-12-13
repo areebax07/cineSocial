@@ -13,6 +13,16 @@ export class DiscoverTitlesDto {
   @IsString()
   genreId?: string;
 
+  @ApiPropertyOptional({ example: 'KR', description: 'ISO 3166-1 origin country code (e.g., US, KR, PK, IN, JP)' })
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @ApiPropertyOptional({ example: 'ko', description: 'ISO 639-1 original language code (e.g., en, ko, ur, hi, ja)' })
+  @IsOptional()
+  @IsString()
+  language?: string;
+
   @ApiPropertyOptional({ example: 2024, description: 'Release or first-air year' })
   @IsOptional()
   @Type(() => Number)

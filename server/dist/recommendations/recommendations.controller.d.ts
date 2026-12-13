@@ -10,15 +10,15 @@ export declare class RecommendationsController {
             forYou: any;
             fromFriends: {
                 recommendedBy: {
-                    displayName: string;
                     id: string;
+                    displayName: string;
                     avatarUrl: string | null;
                 };
                 friendRating: number;
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 synopsis: string | null;
                 releaseYear: number | null;
                 runtime: number | null;
@@ -32,10 +32,10 @@ export declare class RecommendationsController {
     }>;
     submitFeedback(req: any, dto: RecommendationFeedbackDto): Promise<{
         title: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -46,17 +46,17 @@ export declare class RecommendationsController {
         };
     } & {
         id: string;
-        createdAt: Date;
         titleId: string;
         userId: string;
+        createdAt: Date;
         action: string;
     }>;
     getMyFeedback(req: any): Promise<({
         title: {
-            type: string;
             id: string;
             name: string;
             tmdbId: number;
+            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -67,9 +67,9 @@ export declare class RecommendationsController {
         };
     } & {
         id: string;
-        createdAt: Date;
         titleId: string;
         userId: string;
+        createdAt: Date;
         action: string;
     })[]>;
     removeFeedback(req: any, titleId: string): Promise<{

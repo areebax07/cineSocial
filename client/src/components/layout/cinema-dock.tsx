@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   Clapperboard,
-  Compass,
   Bookmark,
   Activity,
+  Bell,
   Users,
   MessageCircle,
   MapPin,
@@ -18,9 +18,9 @@ import { cn, getAvatarUrl } from '@/lib/utils';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Home', icon: Clapperboard },
-  { href: '/explore', label: 'Explore', icon: Compass },
   { href: '/watchlist', label: 'Watchlist', icon: Bookmark },
   { href: '/feed', label: 'Feed', icon: Activity },
+  { href: '/notifications', label: 'Notifications', icon: Bell },
   { href: '/communities', label: 'Clubs', icon: Users },
   { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/screenings', label: 'Cinemas', icon: MapPin },
@@ -122,8 +122,8 @@ export function CinemaDock() {
       </aside>
 
       {/* Mobile Bottom Glass Dock */}
-      <nav className="fixed bottom-3 left-3 right-3 z-40 flex lg:hidden items-center justify-around rounded-2xl border border-white/10 bg-[#111114]/90 px-2 py-2 backdrop-blur-xl shadow-2xl">
-        {NAV_ITEMS.slice(0, 6).map((item) => {
+      <nav className="fixed bottom-3 left-3 right-3 z-40 flex lg:hidden items-center justify-around rounded-2xl border border-white/10 bg-[#111114]/90 px-1.5 py-2 backdrop-blur-xl shadow-2xl">
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive =
             item.href === '/'
@@ -135,11 +135,11 @@ export function CinemaDock() {
               key={item.href}
               href={item.href}
               className={cn(
-                'relative flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-colors',
+                'relative flex flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-medium transition-colors',
                 isActive ? 'text-[#E5A93B]' : 'text-zinc-400',
               )}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
               <span>{item.label}</span>
             </Link>
           );

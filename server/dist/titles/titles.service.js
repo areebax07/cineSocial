@@ -96,12 +96,15 @@ let TitlesService = class TitlesService {
     }
     async discover(dto) {
         const mediaType = dto.type || 'movie';
+        const isTopRated = dto.sortBy === 'vote_average.desc';
         const params = {
             page: dto.page || 1,
             sort_by: dto.sortBy || 'popularity.desc',
             with_genres: dto.genreId,
+            with_origin_country: dto.country,
+            with_original_language: dto.language,
             'vote_average.gte': dto.minRating,
-            'vote_count.gte': dto.minRating ? 50 : undefined,
+            'vote_count.gte': isTopRated ? 300 : dto.minRating ? 50 : undefined,
         };
         if (dto.year) {
             if (mediaType === 'movie') {
