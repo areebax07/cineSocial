@@ -5,7 +5,6 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -21,17 +20,11 @@ import { CommunitiesModule } from './communities/communities.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { CallsModule } from './calls/calls.module.js';
 import { ScreeningsModule } from './screenings/screenings.module.js';
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
     Module({
         imports: [
-            ObserveModule.forRoot({
-                appKey: 'YOUR_APP_KEY',
-                appSecret: 'YOUR_APP_SECRET',
-                serviceId: 'server',
-            }),
             PrismaModule,
             AuthModule,
             UsersModule,
