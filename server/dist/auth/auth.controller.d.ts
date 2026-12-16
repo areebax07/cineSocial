@@ -7,9 +7,9 @@ export declare class AuthController {
     register(dto: RegisterDto): Promise<{
         accessToken: string;
         user: {
+            id: string;
             email: string;
             displayName: string;
-            id: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
@@ -23,9 +23,9 @@ export declare class AuthController {
     login(dto: LoginDto): Promise<{
         accessToken: string;
         user: {
+            id: string;
             email: string;
             displayName: string;
-            id: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
@@ -36,5 +36,7 @@ export declare class AuthController {
             createdAt: Date;
         };
     }>;
+    googleAuth(): Promise<void>;
+    googleAuthRedirect(req: any, res: any): Promise<any>;
     getMe(req: any): any;
 }

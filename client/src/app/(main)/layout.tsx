@@ -8,7 +8,6 @@ import { AmbientBackdrop } from '@/components/layout/ambient-backdrop';
 import { CinemaDock } from '@/components/layout/cinema-dock';
 import { TopCommandBar } from '@/components/layout/top-command-bar';
 
-
 export default function MainAppLayout({
   children,
 }: {
@@ -19,7 +18,7 @@ export default function MainAppLayout({
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace('/login');
+      router.replace('/welcome');
     }
   }, [loading, user, router]);
 

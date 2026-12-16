@@ -8,6 +8,7 @@ export declare class TitlesService {
     constructor(prisma: PrismaService);
     private getApiKey;
     private fetchFromTmdb;
+    private fetchOmdbRatings;
     private mapTmdbListItem;
     getGenres(): Promise<{
         id: number;
@@ -32,10 +33,24 @@ export declare class TitlesService {
         results: any;
     }>;
     getTitleDetailsAndCache(type: 'movie' | 'tv', tmdbId: number): Promise<{
+        tagline: any;
+        status: any;
+        originalLanguage: any;
+        seasonsCount: any;
+        episodesCount: any;
+        directors: any;
+        writers: any;
+        studios: any;
+        externalRatings: {
+            rottenTomatoes: any;
+            imdbRating: any;
+            metascore: any;
+        };
         youtubeTrailerUrl: string | null;
         backdropUrl: string | null;
         genres: any;
         cast: any;
+        similar: any;
         communityRating: {
             average: number;
             count: number;

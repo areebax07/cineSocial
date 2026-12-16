@@ -6,30 +6,44 @@ export declare class ReviewsController {
     private readonly reviewsService;
     constructor(reviewsService: ReviewsService);
     create(req: any, dto: CreateReviewDto): Promise<{
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
         };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
+        };
     } & {
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     findAll(dto: ListReviewsDto, req: any): Promise<{
         page: number;
@@ -38,82 +52,124 @@ export declare class ReviewsController {
         totalPages: number;
         items: {
             likedByMe: boolean;
-            _count: {
-                comments: number;
-                likes: number;
-            };
-            title: {
-                id: string;
-                name: string;
-                tmdbId: number;
-                type: string;
-                posterUrl: string | null;
-            };
             user: {
                 id: string;
                 displayName: string;
                 avatarUrl: string | null;
             };
+            title: {
+                id: string;
+                tmdbId: number;
+                type: string;
+                name: string;
+                posterUrl: string | null;
+            };
+            comments: ({
+                user: {
+                    id: string;
+                    displayName: string;
+                    avatarUrl: string | null;
+                };
+            } & {
+                id: string;
+                body: string;
+                createdAt: Date;
+                userId: string;
+                reviewId: string;
+                parentCommentId: string | null;
+            })[];
+            _count: {
+                likes: number;
+                comments: number;
+            };
             id: string;
-            updatedAt: Date;
-            titleId: string;
             rating: number;
-            userId: string;
             body: string;
             createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            titleId: string;
         }[];
     }>;
     findOne(id: string, req: any): Promise<{
         likedByMe: boolean;
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
+        };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
         };
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     update(req: any, id: string, dto: UpdateReviewDto): Promise<{
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
+        };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
         };
     } & {
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     remove(req: any, id: string): Promise<{
         message: string;
@@ -121,5 +177,25 @@ export declare class ReviewsController {
     toggleLike(req: any, id: string): Promise<{
         liked: boolean;
         likeCount: number;
+    }>;
+    addComment(req: any, id: string, payload: {
+        body?: string;
+        content?: string;
+    }): Promise<{
+        user: {
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+    } & {
+        id: string;
+        body: string;
+        createdAt: Date;
+        userId: string;
+        reviewId: string;
+        parentCommentId: string | null;
+    }>;
+    removeComment(req: any, id: string, commentId: string): Promise<{
+        message: string;
     }>;
 }

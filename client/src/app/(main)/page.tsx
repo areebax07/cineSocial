@@ -220,14 +220,20 @@ function HomeDashboardContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const searchQuery = (searchParams.get('q') || '').trim();
+  const urlGenreId = (searchParams.get('genreId') || '').trim();
 
   const [filters, setFilters] = useState<CatalogFilters>({
     tab: 'all',
-    genre: '',
+    genre: urlGenreId,
     country: '',
     language: '',
   });
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setFilters((prev) => ({ ...prev, genre: urlGenreId }));
+    setPage(1);
+  }, [urlGenreId]);
 
   const [recommended, setRecommended] = useState<MediaTitle[]>([]);
   const [trending, setTrending] = useState<MediaTitle[]>([]);
@@ -252,7 +258,7 @@ function HomeDashboardContent() {
   const handleFilterChange = (next: CatalogFilters) => {
     setPage(1);
     setFilters(next);
-    if (searchQuery) {
+    if (searchQuery || urlGenreId) {
       router.replace('/');
     }
   };

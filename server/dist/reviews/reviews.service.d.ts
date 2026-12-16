@@ -9,30 +9,44 @@ export declare class ReviewsService {
     constructor(prisma: PrismaService, titlesService: TitlesService);
     private resolveTitleId;
     create(userId: string, dto: CreateReviewDto): Promise<{
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
         };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
+        };
     } & {
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     findAll(dto: ListReviewsDto, viewerId: string): Promise<{
         page: number;
@@ -41,82 +55,124 @@ export declare class ReviewsService {
         totalPages: number;
         items: {
             likedByMe: boolean;
-            _count: {
-                comments: number;
-                likes: number;
-            };
-            title: {
-                id: string;
-                name: string;
-                tmdbId: number;
-                type: string;
-                posterUrl: string | null;
-            };
             user: {
                 id: string;
                 displayName: string;
                 avatarUrl: string | null;
             };
+            title: {
+                id: string;
+                tmdbId: number;
+                type: string;
+                name: string;
+                posterUrl: string | null;
+            };
+            comments: ({
+                user: {
+                    id: string;
+                    displayName: string;
+                    avatarUrl: string | null;
+                };
+            } & {
+                id: string;
+                body: string;
+                createdAt: Date;
+                userId: string;
+                reviewId: string;
+                parentCommentId: string | null;
+            })[];
+            _count: {
+                likes: number;
+                comments: number;
+            };
             id: string;
-            updatedAt: Date;
-            titleId: string;
             rating: number;
-            userId: string;
             body: string;
             createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            titleId: string;
         }[];
     }>;
     findOne(id: string, viewerId: string): Promise<{
         likedByMe: boolean;
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
+        };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
         };
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     update(userId: string, id: string, dto: UpdateReviewDto): Promise<{
-        _count: {
-            comments: number;
-            likes: number;
-        };
-        title: {
-            id: string;
-            name: string;
-            tmdbId: number;
-            type: string;
-            posterUrl: string | null;
-        };
         user: {
             id: string;
             displayName: string;
             avatarUrl: string | null;
+        };
+        title: {
+            id: string;
+            tmdbId: number;
+            type: string;
+            name: string;
+            posterUrl: string | null;
+        };
+        comments: ({
+            user: {
+                id: string;
+                displayName: string;
+                avatarUrl: string | null;
+            };
+        } & {
+            id: string;
+            body: string;
+            createdAt: Date;
+            userId: string;
+            reviewId: string;
+            parentCommentId: string | null;
+        })[];
+        _count: {
+            likes: number;
+            comments: number;
         };
     } & {
         id: string;
-        updatedAt: Date;
-        titleId: string;
         rating: number;
-        userId: string;
         body: string;
         createdAt: Date;
+        updatedAt: Date;
+        userId: string;
+        titleId: string;
     }>;
     remove(userId: string, id: string): Promise<{
         message: string;
@@ -124,5 +180,22 @@ export declare class ReviewsService {
     toggleLike(userId: string, reviewId: string): Promise<{
         liked: boolean;
         likeCount: number;
+    }>;
+    addComment(userId: string, reviewId: string, rawBody: string): Promise<{
+        user: {
+            id: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+    } & {
+        id: string;
+        body: string;
+        createdAt: Date;
+        userId: string;
+        reviewId: string;
+        parentCommentId: string | null;
+    }>;
+    removeComment(userId: string, reviewId: string, commentId: string): Promise<{
+        message: string;
     }>;
 }

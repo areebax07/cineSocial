@@ -11,6 +11,7 @@ import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { GoogleStrategy } from './google.strategy.js';
 let AuthModule = class AuthModule {
 };
 AuthModule = __decorate([
@@ -23,7 +24,7 @@ AuthModule = __decorate([
             }),
         ],
         controllers: [AuthController],
-        providers: [AuthService, JwtStrategy, JwtAuthGuard],
+        providers: [AuthService, JwtStrategy, JwtAuthGuard, GoogleStrategy],
         exports: [JwtAuthGuard],
     })
 ], AuthModule);

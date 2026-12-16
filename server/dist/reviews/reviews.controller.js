@@ -40,6 +40,12 @@ let ReviewsController = class ReviewsController {
     toggleLike(req, id) {
         return this.reviewsService.toggleLike(req.user.id, id);
     }
+    addComment(req, id, payload) {
+        return this.reviewsService.addComment(req.user.id, id, payload.body ?? payload.content ?? '');
+    }
+    removeComment(req, id, commentId) {
+        return this.reviewsService.removeComment(req.user.id, id, commentId);
+    }
 };
 __decorate([
     Post(),
@@ -98,6 +104,26 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], ReviewsController.prototype, "toggleLike", null);
+__decorate([
+    Post(':id/comments'),
+    ApiOperation({ summary: 'Add a comment/reply to a review' }),
+    __param(0, Req()),
+    __param(1, Param('id', ParseUUIDPipe)),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, Object]),
+    __metadata("design:returntype", void 0)
+], ReviewsController.prototype, "addComment", null);
+__decorate([
+    Delete(':id/comments/:commentId'),
+    ApiOperation({ summary: 'Delete your own comment on a review' }),
+    __param(0, Req()),
+    __param(1, Param('id', ParseUUIDPipe)),
+    __param(2, Param('commentId', ParseUUIDPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", void 0)
+], ReviewsController.prototype, "removeComment", null);
 ReviewsController = __decorate([
     ApiTags('Reviews'),
     ApiBearerAuth(),

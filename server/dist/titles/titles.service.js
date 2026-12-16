@@ -41,6 +41,31 @@ let TitlesService = class TitlesService {
         }
         return response.json();
     }
+    async fetchOmdbRatings(imdbId) {
+        const omdbKey = process.env.OMDB_API_KEY;
+        if (!imdbId || !omdbKey) {
+            return { rottenTomatoes: null, imdbRating: null, metascore: null };
+        }
+        try {
+            const res = await fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(omdbKey)}`);
+            if (!res.ok) {
+                return { rottenTomatoes: null, imdbRating: null, metascore: null };
+            }
+            const data = await res.json();
+            if (data.Response === 'False') {
+                return { rottenTomatoes: null, imdbRating: null, metascore: null };
+            }
+            const rtObj = (data.Ratings || []).find((r) => r.Source === 'Rotten Tomatoes');
+            return {
+                rottenTomatoes: rtObj?.Value || null,
+                imdbRating: data.imdbRating && data.imdbRating !== 'N/A' ? data.imdbRating : null,
+                metascore: data.Metascore && data.Metascore !== 'N/A' ? data.Metascore : null,
+            };
+        }
+        catch {
+            return { rottenTomatoes: null, imdbRating: null, metascore: null };
+        }
+    }
     mapTmdbListItem(item, fallbackType) {
         const mediaType = item.media_type === 'tv' || fallbackType === 'tv' ? 'tv' : 'movie';
         const rawDate = item.release_date || item.first_air_date || '';
@@ -141,10 +166,12 @@ let TitlesService = class TitlesService {
         };
     }
     async getTitleDetailsAndCache(type, tmdbId) {
-        await this.getGenres();
-        const details = await this.fetchFromTmdb(`/${type}/${tmdbId}`, {
-            append_to_response: 'videos,credits',
-        });
+        const [details] = await Promise.all([
+            this.fetchFromTmdb(`/${type}/${tmdbId}`, {
+                append_to_response: 'videos,credits,external_ids,recommendations',
+            }),
+            this.getGenres(),
+        ]);
         const videos = details.videos?.results || [];
         const trailer = videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official === true) ||
             videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
@@ -182,7 +209,7 @@ let TitlesService = class TitlesService {
             },
         });
         const tmdbGenres = details.genres || [];
-        for (const g of tmdbGenres) {
+        await Promise.all(tmdbGenres.map(async (g) => {
             await this.prisma.genre.upsert({
                 where: { id: g.id },
                 update: { name: g.name },
@@ -195,13 +222,33 @@ let TitlesService = class TitlesService {
                 update: {},
                 create: { titleId: savedTitle.id, genreId: g.id },
             });
-        }
-        const reviewStats = await this.prisma.review.aggregate({
-            where: { titleId: savedTitle.id },
-            _avg: { rating: true },
-            _count: { rating: true },
-        });
-        const topCast = (details.credits?.cast || []).slice(0, 10).map((c) => ({
+        }));
+        const [reviewStats, externalRatings] = await Promise.all([
+            this.prisma.review.aggregate({
+                where: { titleId: savedTitle.id },
+                _avg: { rating: true },
+                _count: { rating: true },
+            }),
+            this.fetchOmdbRatings(details.external_ids?.imdb_id),
+        ]);
+        const crew = details.credits?.crew || [];
+        const directors = type === 'movie'
+            ? crew
+                .filter((c) => c.job === 'Director')
+                .map((c) => c.name)
+                .slice(0, 3)
+            : (details.created_by || []).map((c) => c.name).slice(0, 3);
+        const writers = crew
+            .filter((c) => c.job === 'Writer' ||
+            c.job === 'Screenplay' ||
+            c.job === 'Story')
+            .map((c) => c.name)
+            .filter((v, i, arr) => arr.indexOf(v) === i)
+            .slice(0, 3);
+        const studios = (details.production_companies || [])
+            .map((c) => c.name)
+            .slice(0, 3);
+        const topCast = (details.credits?.cast || []).slice(0, 12).map((c) => ({
             id: c.id,
             name: c.name,
             character: c.character,
@@ -209,8 +256,20 @@ let TitlesService = class TitlesService {
                 ? `${this.imageBaseUrl}${c.profile_path}`
                 : null,
         }));
+        const similar = (details.recommendations?.results || [])
+            .slice(0, 12)
+            .map((item) => this.mapTmdbListItem(item, type));
         return {
             ...savedTitle,
+            tagline: details.tagline || null,
+            status: details.status || null,
+            originalLanguage: (details.original_language || 'en').toUpperCase(),
+            seasonsCount: details.number_of_seasons ?? null,
+            episodesCount: details.number_of_episodes ?? null,
+            directors,
+            writers,
+            studios,
+            externalRatings,
             youtubeTrailerUrl: savedTitle.trailerKey
                 ? `https://www.youtube.com/watch?v=${savedTitle.trailerKey}`
                 : null,
@@ -219,6 +278,7 @@ let TitlesService = class TitlesService {
                 : null,
             genres: tmdbGenres,
             cast: topCast,
+            similar,
             communityRating: {
                 average: reviewStats._avg.rating ?? 0,
                 count: reviewStats._count.rating,

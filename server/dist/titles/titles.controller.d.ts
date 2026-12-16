@@ -54,10 +54,24 @@ export declare class TitlesController {
         updatedAt: Date;
     }>;
     getTitleDetails(type: string, tmdbId: number): Promise<{
+        tagline: any;
+        status: any;
+        originalLanguage: any;
+        seasonsCount: any;
+        episodesCount: any;
+        directors: any;
+        writers: any;
+        studios: any;
+        externalRatings: {
+            rottenTomatoes: any;
+            imdbRating: any;
+            metascore: any;
+        };
         youtubeTrailerUrl: string | null;
         backdropUrl: string | null;
         genres: any;
         cast: any;
+        similar: any;
         communityRating: {
             average: number;
             count: number;

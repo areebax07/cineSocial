@@ -10,7 +10,8 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res, UseGuards, } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -26,6 +27,14 @@ let AuthController = class AuthController {
     }
     login(dto) {
         return this.authService.login(dto);
+    }
+    async googleAuth() {
+    }
+    async googleAuthRedirect(req, res) {
+        const { accessToken, isNewOnboarding } = await this.authService.googleLogin(req.user);
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3001';
+        const nextPath = isNewOnboarding ? '/onboarding' : '/';
+        return res.redirect(`${frontendUrl}/auth/callback?token=${encodeURIComponent(accessToken)}&next=${encodeURIComponent(nextPath)}`);
     }
     getMe(req) {
         return req.user;
@@ -47,6 +56,24 @@ __decorate([
     __metadata("design:paramtypes", [LoginDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "login", null);
+__decorate([
+    Get('google'),
+    UseGuards(AuthGuard('google')),
+    ApiOperation({ summary: 'Initiate Google OAuth sign-in' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "googleAuth", null);
+__decorate([
+    Get('google/callback'),
+    UseGuards(AuthGuard('google')),
+    ApiOperation({ summary: 'Google OAuth callback handler' }),
+    __param(0, Req()),
+    __param(1, Res()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "googleAuthRedirect", null);
 __decorate([
     Get('me'),
     UseGuards(JwtAuthGuard),

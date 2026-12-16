@@ -15,6 +15,12 @@ const reviewInclude = {
     title: {
         select: { id: true, tmdbId: true, type: true, name: true, posterUrl: true },
     },
+    comments: {
+        include: {
+            user: { select: { id: true, displayName: true, avatarUrl: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+    },
     _count: { select: { likes: true, comments: true } },
 };
 let ReviewsService = class ReviewsService {
@@ -148,6 +154,37 @@ let ReviewsService = class ReviewsService {
         });
         const likeCount = await this.prisma.reviewLike.count({ where: { reviewId } });
         return { liked, likeCount };
+    }
+    async addComment(userId, reviewId, rawBody) {
+        const body = rawBody.trim();
+        if (!body) {
+            throw new BadRequestException('Comment body cannot be empty');
+        }
+        const review = await this.prisma.review.findUnique({
+            where: { id: reviewId },
+            select: { id: true },
+        });
+        if (!review)
+            throw new NotFoundException('Review not found');
+        return this.prisma.comment.create({
+            data: { userId, reviewId, body },
+            include: {
+                user: { select: { id: true, displayName: true, avatarUrl: true } },
+            },
+        });
+    }
+    async removeComment(userId, reviewId, commentId) {
+        const comment = await this.prisma.comment.findUnique({
+            where: { id: commentId },
+        });
+        if (!comment || comment.reviewId !== reviewId) {
+            throw new NotFoundException('Comment not found');
+        }
+        if (comment.userId !== userId) {
+            throw new ForbiddenException('You can only delete your own comment');
+        }
+        await this.prisma.comment.delete({ where: { id: commentId } });
+        return { message: 'Comment deleted' };
     }
 };
 ReviewsService = __decorate([

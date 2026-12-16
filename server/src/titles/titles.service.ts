@@ -51,6 +51,39 @@ export class TitlesService {
     return response.json();
   }
 
+  private async fetchOmdbRatings(imdbId?: string | null) {
+    const omdbKey = process.env.OMDB_API_KEY;
+    if (!imdbId || !omdbKey) {
+      return { rottenTomatoes: null, imdbRating: null, metascore: null };
+    }
+
+    try {
+      const res = await fetch(
+        `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(omdbKey)}`,
+      );
+      if (!res.ok) {
+        return { rottenTomatoes: null, imdbRating: null, metascore: null };
+      }
+      const data = await res.json();
+      if (data.Response === 'False') {
+        return { rottenTomatoes: null, imdbRating: null, metascore: null };
+      }
+
+      const rtObj = (data.Ratings || []).find(
+        (r: any) => r.Source === 'Rotten Tomatoes',
+      );
+      return {
+        rottenTomatoes: rtObj?.Value || null, // e.g. "93%"
+        imdbRating:
+          data.imdbRating && data.imdbRating !== 'N/A' ? data.imdbRating : null,
+        metascore:
+          data.Metascore && data.Metascore !== 'N/A' ? data.Metascore : null,
+      };
+    } catch {
+      return { rottenTomatoes: null, imdbRating: null, metascore: null };
+    }
+  }
+
   private mapTmdbListItem(item: any, fallbackType?: 'movie' | 'tv') {
     const mediaType =
       item.media_type === 'tv' || fallbackType === 'tv' ? 'tv' : 'movie';
@@ -183,14 +216,13 @@ export class TitlesService {
   }
 
   async getTitleDetailsAndCache(type: 'movie' | 'tv', tmdbId: number) {
-    // Ensure genres exist in Supabase before linking TitleGenre
-    await this.getGenres();
+    const [details] = await Promise.all([
+      this.fetchFromTmdb(`/${type}/${tmdbId}`, {
+        append_to_response: 'videos,credits,external_ids,recommendations',
+      }),
+      this.getGenres(),
+    ]);
 
-    const details = await this.fetchFromTmdb(`/${type}/${tmdbId}`, {
-      append_to_response: 'videos,credits',
-    });
-
-    // Extract official YouTube Trailer key
     const videos = details.videos?.results || [];
     const trailer =
       videos.find(
@@ -210,7 +242,6 @@ export class TitlesService {
       ? `${this.imageBaseUrl}${details.poster_path}`
       : null;
 
-    // Upsert into Supabase Title table so it has a CineSocial UUID
     const savedTitle = await this.prisma.title.upsert({
       where: { tmdbId },
       update: {
@@ -236,31 +267,58 @@ export class TitlesService {
       },
     });
 
-    // Sync genres in TitleGenre pivot table
     const tmdbGenres = details.genres || [];
-    for (const g of tmdbGenres) {
-      await this.prisma.genre.upsert({
-        where: { id: g.id },
-        update: { name: g.name },
-        create: { id: g.id, name: g.name },
-      });
-      await this.prisma.titleGenre.upsert({
-        where: {
-          titleId_genreId: { titleId: savedTitle.id, genreId: g.id },
-        },
-        update: {},
-        create: { titleId: savedTitle.id, genreId: g.id },
-      });
-    }
+    await Promise.all(
+      tmdbGenres.map(async (g: any) => {
+        await this.prisma.genre.upsert({
+          where: { id: g.id },
+          update: { name: g.name },
+          create: { id: g.id, name: g.name },
+        });
+        await this.prisma.titleGenre.upsert({
+          where: {
+            titleId_genreId: { titleId: savedTitle.id, genreId: g.id },
+          },
+          update: {},
+          create: { titleId: savedTitle.id, genreId: g.id },
+        });
+      }),
+    );
 
-    // Calculate CineSocial community rating from local reviews
-    const reviewStats = await this.prisma.review.aggregate({
-      where: { titleId: savedTitle.id },
-      _avg: { rating: true },
-      _count: { rating: true },
-    });
+    const [reviewStats, externalRatings] = await Promise.all([
+      this.prisma.review.aggregate({
+        where: { titleId: savedTitle.id },
+        _avg: { rating: true },
+        _count: { rating: true },
+      }),
+      this.fetchOmdbRatings(details.external_ids?.imdb_id),
+    ]);
 
-    const topCast = (details.credits?.cast || []).slice(0, 10).map((c: any) => ({
+    const crew = details.credits?.crew || [];
+    const directors =
+      type === 'movie'
+        ? crew
+            .filter((c: any) => c.job === 'Director')
+            .map((c: any) => c.name)
+            .slice(0, 3)
+        : (details.created_by || []).map((c: any) => c.name).slice(0, 3);
+
+    const writers = crew
+      .filter(
+        (c: any) =>
+          c.job === 'Writer' ||
+          c.job === 'Screenplay' ||
+          c.job === 'Story',
+      )
+      .map((c: any) => c.name)
+      .filter((v: string, i: number, arr: string[]) => arr.indexOf(v) === i)
+      .slice(0, 3);
+
+    const studios = (details.production_companies || [])
+      .map((c: any) => c.name)
+      .slice(0, 3);
+
+    const topCast = (details.credits?.cast || []).slice(0, 12).map((c: any) => ({
       id: c.id,
       name: c.name,
       character: c.character,
@@ -269,8 +327,21 @@ export class TitlesService {
         : null,
     }));
 
+    const similar = (details.recommendations?.results || [])
+      .slice(0, 12)
+      .map((item: any) => this.mapTmdbListItem(item, type));
+
     return {
       ...savedTitle,
+      tagline: details.tagline || null,
+      status: details.status || null,
+      originalLanguage: (details.original_language || 'en').toUpperCase(),
+      seasonsCount: details.number_of_seasons ?? null,
+      episodesCount: details.number_of_episodes ?? null,
+      directors,
+      writers,
+      studios,
+      externalRatings,
       youtubeTrailerUrl: savedTitle.trailerKey
         ? `https://www.youtube.com/watch?v=${savedTitle.trailerKey}`
         : null,
@@ -279,6 +350,7 @@ export class TitlesService {
         : null,
       genres: tmdbGenres,
       cast: topCast,
+      similar,
       communityRating: {
         average: reviewStats._avg.rating ?? 0,
         count: reviewStats._count.rating,

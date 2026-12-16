@@ -66,4 +66,28 @@ export class ReviewsController {
   toggleLike(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.reviewsService.toggleLike(req.user.id, id);
   }
+
+  @Post(':id/comments')
+  @ApiOperation({ summary: 'Add a comment/reply to a review' })
+  addComment(
+    @Req() req: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() payload: { body?: string; content?: string },
+  ) {
+    return this.reviewsService.addComment(
+      req.user.id,
+      id,
+      payload.body ?? payload.content ?? '',
+    );
+  }
+
+  @Delete(':id/comments/:commentId')
+  @ApiOperation({ summary: 'Delete your own comment on a review' })
+  removeComment(
+    @Req() req: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+  ) {
+    return this.reviewsService.removeComment(req.user.id, id, commentId);
+  }
 }
