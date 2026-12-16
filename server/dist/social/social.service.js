@@ -218,6 +218,48 @@ let SocialService = class SocialService {
                 : null,
         };
     }
+    async suggestTitle(senderId, recipientId, titleId, note) {
+        if (senderId === recipientId) {
+            throw new BadRequestException('You cannot suggest a title to yourself');
+        }
+        await this.assertActiveUser(recipientId);
+        const title = await this.prisma.title.findUnique({
+            where: { id: titleId },
+            select: { id: true, name: true },
+        });
+        if (!title)
+            throw new NotFoundException('Title not found');
+        let conversation = await this.prisma.conversation.findFirst({
+            where: {
+                type: 'direct',
+                AND: [
+                    { participants: { some: { userId: senderId } } },
+                    { participants: { some: { userId: recipientId } } },
+                ],
+            },
+            select: { id: true },
+        });
+        if (!conversation) {
+            conversation = await this.prisma.conversation.create({
+                data: {
+                    type: 'direct',
+                    participants: {
+                        create: [{ userId: senderId }, { userId: recipientId }],
+                    },
+                },
+                select: { id: true },
+            });
+        }
+        const body = note?.trim() || `Recommended "${title.name}" for you to watch!`;
+        return this.prisma.message.create({
+            data: {
+                conversationId: conversation.id,
+                senderId,
+                body,
+                sharedTitleId: title.id,
+            },
+        });
+    }
 };
 SocialService = __decorate([
     Injectable(),

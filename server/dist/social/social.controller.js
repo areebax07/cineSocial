@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards, } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards, } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { SocialService } from './social.service.js';
@@ -39,6 +39,9 @@ let SocialController = class SocialController {
     }
     feed(req, dto) {
         return this.socialService.getFeed(req.user.id, dto);
+    }
+    suggest(req, body) {
+        return this.socialService.suggestTitle(req.user.id, body.recipientId, body.titleId, body.note);
     }
 };
 __decorate([
@@ -99,6 +102,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, FeedQueryDto]),
     __metadata("design:returntype", void 0)
 ], SocialController.prototype, "feed", null);
+__decorate([
+    Post('suggest'),
+    ApiOperation({ summary: 'Suggest a title to a friend via direct message' }),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], SocialController.prototype, "suggest", null);
 SocialController = __decorate([
     ApiTags('Social'),
     ApiBearerAuth(),

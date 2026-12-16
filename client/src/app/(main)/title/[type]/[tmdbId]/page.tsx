@@ -16,10 +16,13 @@ import {
   MessageSquare,
   Play,
   Radio,
+  Search,
   Send,
   Star,
   Trash2,
   Tv,
+  UserPlus,
+  Users,
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -99,6 +102,13 @@ interface ReviewItem {
   }[];
 }
 
+interface FriendUser {
+  id: string;
+  displayName: string;
+  bio?: string;
+  avatarUrl?: string | null;
+}
+
 function formatRuntime(mins?: number | null) {
   if (!mins || mins <= 0) return null;
   const h = Math.floor(mins / 60);
@@ -124,6 +134,19 @@ export default function TitleDetailsPage() {
     'want_to_watch' | 'seen' | null
   >(null);
   const [watchlistBusy, setWatchlistBusy] = useState(false);
+
+  // Suggest to Friend Modal State
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [friends, setFriends] = useState<FriendUser[]>([]);
+  const [friendSearch, setFriendSearch] = useState('');
+  const [loadingFriends, setLoadingFriends] = useState(false);
+  const [selectedFriendIds, setSelectedFriendIds] = useState<string[]>([]);
+  const [suggestNote, setSuggestNote] = useState('');
+  const [sendingSuggest, setSendingSuggest] = useState(false);
+  const [suggestFeedback, setSuggestFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const [activeTab, setActiveTab] = useState<'similar' | 'reviews'>('similar');
 
@@ -228,6 +251,103 @@ export default function TitleDetailsPage() {
       mounted = false;
     };
   }, [mediaType, tmdbId, fetchReviews, syncWatchlistStatus]);
+
+  const fetchFriendOptions = useCallback(
+    async (queryText: string) => {
+      if (!user?.id) return;
+      setLoadingFriends(true);
+      try {
+        const trimmed = queryText.trim();
+        const res = trimmed
+          ? await api.get('/social/users/search', {
+              params: { q: trimmed, limit: 20 },
+            })
+          : await api.get(`/social/users/${user.id}/following`, {
+              params: { limit: 30 },
+            });
+
+        const items = res.data?.items || [];
+        setFriends(
+          items.map((u: any) => ({
+            id: u.id,
+            displayName: u.displayName || 'Member',
+            bio: u.bio || '',
+            avatarUrl: u.avatarUrl || null,
+          })),
+        );
+      } catch {
+        setFriends([]);
+      } finally {
+        setLoadingFriends(false);
+      }
+    },
+    [user?.id],
+  );
+
+  const openSuggestModal = () => {
+    setSuggestOpen(true);
+    setSuggestFeedback(null);
+    setSelectedFriendIds([]);
+    setFriendSearch('');
+    setSuggestNote('');
+    fetchFriendOptions('');
+  };
+
+  useEffect(() => {
+    if (!suggestOpen) return;
+    const timer = setTimeout(() => {
+      fetchFriendOptions(friendSearch);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [suggestOpen, friendSearch, fetchFriendOptions]);
+
+  const toggleFriendSelection = (friendId: string) => {
+    setSelectedFriendIds((prev) =>
+      prev.includes(friendId)
+        ? prev.filter((id) => id !== friendId)
+        : [...prev, friendId],
+    );
+  };
+
+  const handleSendSuggestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!titleData || selectedFriendIds.length === 0 || sendingSuggest) return;
+
+    setSendingSuggest(true);
+    setSuggestFeedback(null);
+
+    try {
+      await Promise.all(
+        selectedFriendIds.map((recipientId) =>
+          api.post('/social/suggest', {
+            recipientId,
+            titleId: titleData.id,
+            note: suggestNote.trim() || undefined,
+          }),
+        ),
+      );
+
+      setSuggestFeedback({
+        type: 'success',
+        text: `Sent "${titleData.name}" to ${selectedFriendIds.length} ${
+          selectedFriendIds.length === 1 ? 'friend' : 'friends'
+        }!`,
+      });
+      setTimeout(() => {
+        setSuggestOpen(false);
+        setSuggestFeedback(null);
+      }, 1200);
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message || 'Could not send suggestion.';
+      setSuggestFeedback({
+        type: 'error',
+        text: Array.isArray(msg) ? msg[0] : msg,
+      });
+    } finally {
+      setSendingSuggest(false);
+    }
+  };
 
   const handleWatchlistAction = async (
     targetStatus: 'want_to_watch' | 'seen',
@@ -510,7 +630,7 @@ export default function TitleDetailsPage() {
               </p>
             )}
 
-            {/* Ratings Row */}
+            {/* Ratings + Host Watch Room Row */}
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               {rtScoreText && (
                 <div
@@ -546,10 +666,18 @@ export default function TitleDetailsPage() {
                   </div>
                 </div>
               </div>
+
+              <Link
+                href={`/rooms?hostTmdbId=${titleData.tmdbId}&type=${mediaType}`}
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#E11D48]/50 bg-[#E11D48]/20 px-4 py-3 text-xs font-semibold text-rose-100 backdrop-blur-md transition-colors hover:bg-[#E11D48]/30"
+              >
+                <Radio className="h-4 w-4 text-[#E11D48]" />
+                <span>Host Watch Room</span>
+              </Link>
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            {/* Primary Action Buttons Row */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               {titleData.trailerKey && (
                 <button
                   type="button"
@@ -594,16 +722,19 @@ export default function TitleDetailsPage() {
                 }`}
               >
                 <Eye className="h-4 w-4" />
-                <span>{watchlistStatus === 'seen' ? 'Watched ✓' : 'Mark Seen'}</span>
+                <span>
+                  {watchlistStatus === 'seen' ? 'Watched ✓' : 'Mark Seen'}
+                </span>
               </button>
 
-              <Link
-                href={`/rooms?hostTmdbId=${titleData.tmdbId}&type=${mediaType}`}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E11D48]/50 bg-[#E11D48]/20 px-5 py-3 text-sm font-medium text-rose-100 backdrop-blur-md transition-colors hover:bg-[#E11D48]/30"
+              <button
+                type="button"
+                onClick={openSuggestModal}
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#121216]/75 px-5 py-3 text-sm font-medium text-white backdrop-blur-md transition-colors hover:border-[#E5A93B]/60 hover:text-[#E5A93B]"
               >
-                <Radio className="h-4 w-4 text-[#E11D48]" />
-                <span>Host Watch Room</span>
-              </Link>
+                <UserPlus className="h-4 w-4" />
+                <span>Suggest to Friend</span>
+              </button>
             </div>
           </motion.div>
         </div>
@@ -1020,6 +1151,165 @@ export default function TitleDetailsPage() {
           )}
         </section>
       </div>
+
+      {/* SUGGEST TO FRIEND MODAL */}
+      <AnimatePresence>
+        {suggestOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSuggestOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-[#111114] p-6 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-serif-editorial text-2xl text-white">
+                    Suggest to a Friend
+                  </h3>
+                  <p className="mt-0.5 text-xs text-zinc-400">
+                    Recommend{' '}
+                    <span className="font-semibold text-zinc-200">
+                      {titleData.name}
+                    </span>{' '}
+                    to your CineSocial circle.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSuggestOpen(false)}
+                  className="rounded-full bg-white/10 p-1.5 text-zinc-300 hover:bg-white/20 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSendSuggestion} className="mt-5 space-y-4">
+                <div>
+                  <label className="mb-2 block font-mono-meta text-[10px] uppercase tracking-wider text-zinc-400">
+                    Search & Select Friends
+                  </label>
+
+                  <div className="relative mb-2.5">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                    <input
+                      type="text"
+                      value={friendSearch}
+                      onChange={(e) => setFriendSearch(e.target.value)}
+                      placeholder="Search by display name..."
+                      className="w-full rounded-2xl border border-white/[0.08] bg-[#18181C] py-2.5 pl-9 pr-3.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#E5A93B]/60"
+                    />
+                  </div>
+
+                  {loadingFriends ? (
+                    <div className="flex justify-center py-6">
+                      <Loader2 className="h-5 w-5 animate-spin text-[#E5A93B]" />
+                    </div>
+                  ) : friends.length === 0 ? (
+                    <div className="rounded-2xl border border-white/10 bg-[#18181C] p-4 text-center text-xs text-zinc-400">
+                      <Users className="mx-auto mb-1.5 h-5 w-5 text-zinc-500" />
+                      {friendSearch.trim()
+                        ? `No members matching "${friendSearch}".`
+                        : 'You are not following anyone yet—type a name above to search members!'}
+                    </div>
+                  ) : (
+                    <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
+                      {friends.map((f) => {
+                        const selected = selectedFriendIds.includes(f.id);
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => toggleFriendSelection(f.id)}
+                            className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-xs transition-all ${
+                              selected
+                                ? 'border-[#E5A93B] bg-[#E5A93B]/15 text-white'
+                                : 'border-white/[0.08] bg-[#18181C] text-zinc-300 hover:border-white/20'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E5A93B]/20 font-semibold text-[#E5A93B]">
+                                {f.displayName.charAt(0).toUpperCase()}
+                              </div>
+                              <div>
+                                <div className="font-medium text-white">
+                                  {f.displayName}
+                                </div>
+                                {f.bio && (
+                                  <div className="line-clamp-1 text-[10px] text-zinc-400">
+                                    {f.bio}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            {selected && (
+                              <Check className="h-4 w-4 text-[#E5A93B]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block font-mono-meta text-[10px] uppercase tracking-wider text-zinc-400">
+                    Add a Note (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={suggestNote}
+                    onChange={(e) => setSuggestNote(e.target.value)}
+                    placeholder="e.g. Watch this tonight—the ending is wild!"
+                    className="w-full rounded-2xl border border-white/[0.08] bg-[#18181C] px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#E5A93B]/60"
+                  />
+                </div>
+
+                {suggestFeedback && (
+                  <p
+                    className={`text-xs ${
+                      suggestFeedback.type === 'success'
+                        ? 'text-emerald-400'
+                        : 'text-rose-400'
+                    }`}
+                  >
+                    {suggestFeedback.text}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={
+                    sendingSuggest || selectedFriendIds.length === 0
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E5A93B] py-3 text-sm font-semibold text-[#09090B] transition-all hover:bg-[#f0b74c] disabled:opacity-50"
+                >
+                  {sendingSuggest ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>
+                        Send Suggestion
+                        {selectedFriendIds.length > 0
+                          ? ` (${selectedFriendIds.length})`
+                          : ''}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* YOUTUBE TRAILER MODAL */}
       <AnimatePresence>

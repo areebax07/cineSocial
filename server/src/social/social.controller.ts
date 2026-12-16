@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -67,5 +68,19 @@ export class SocialController {
   })
   feed(@Req() req: any, @Query() dto: FeedQueryDto) {
     return this.socialService.getFeed(req.user.id, dto);
+  }
+
+  @Post('suggest')
+  @ApiOperation({ summary: 'Suggest a title to a friend via direct message' })
+  suggest(
+    @Req() req: any,
+    @Body() body: { recipientId: string; titleId: string; note?: string },
+  ) {
+    return this.socialService.suggestTitle(
+      req.user.id,
+      body.recipientId,
+      body.titleId,
+      body.note,
+    );
   }
 }

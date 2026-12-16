@@ -23,8 +23,8 @@ export declare class SocialService {
         items: {
             followedAt: Date;
             isFollowedByMe: boolean;
-            displayName: string;
             id: string;
+            displayName: string;
             bio: string | null;
             avatarUrl: string | null;
         }[];
@@ -37,8 +37,8 @@ export declare class SocialService {
         items: {
             followedAt: Date;
             isFollowedByMe: boolean;
-            displayName: string;
             id: string;
+            displayName: string;
             bio: string | null;
             avatarUrl: string | null;
         }[];
@@ -50,8 +50,8 @@ export declare class SocialService {
         totalPages: number;
         items: {
             isFollowing: boolean;
-            displayName: string;
             id: string;
+            displayName: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
@@ -63,15 +63,15 @@ export declare class SocialService {
             id: string;
             createdAt: Date;
             user: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
             title: {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
             };
@@ -84,20 +84,29 @@ export declare class SocialService {
             id: string;
             createdAt: Date;
             user: {
-                displayName: string;
                 id: string;
+                displayName: string;
                 avatarUrl: string | null;
             };
             title: {
-                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
+                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
             };
             status: string;
         })[];
         nextCursor: string | null;
+    }>;
+    suggestTitle(senderId: string, recipientId: string, titleId: string, note?: string): Promise<{
+        id: string;
+        body: string;
+        sentAt: Date;
+        editedAt: Date | null;
+        conversationId: string;
+        senderId: string;
+        sharedTitleId: string | null;
     }>;
 }
