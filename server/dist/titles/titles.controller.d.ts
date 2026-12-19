@@ -28,8 +28,8 @@ export declare class TitlesController {
     }>;
     getCachedById(id: string): Promise<{
         _count: {
-            watchlistEntries: number;
             reviews: number;
+            watchlistEntries: number;
         };
         genres: ({
             genre: {
@@ -37,14 +37,14 @@ export declare class TitlesController {
                 name: string;
             };
         } & {
-            titleId: string;
             genreId: number;
+            titleId: string;
         })[];
     } & {
+        type: string;
         id: string;
         name: string;
         tmdbId: number;
-        type: string;
         synopsis: string | null;
         releaseYear: number | null;
         runtime: number | null;
@@ -76,10 +76,10 @@ export declare class TitlesController {
             average: number;
             count: number;
         };
+        type: string;
         id: string;
         name: string;
         tmdbId: number;
-        type: string;
         synopsis: string | null;
         releaseYear: number | null;
         runtime: number | null;

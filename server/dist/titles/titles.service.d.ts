@@ -55,10 +55,10 @@ export declare class TitlesService {
             average: number;
             count: number;
         };
+        type: string;
         id: string;
         name: string;
         tmdbId: number;
-        type: string;
         synopsis: string | null;
         releaseYear: number | null;
         runtime: number | null;
@@ -69,8 +69,8 @@ export declare class TitlesService {
     }>;
     getCachedTitleById(id: string): Promise<{
         _count: {
-            watchlistEntries: number;
             reviews: number;
+            watchlistEntries: number;
         };
         genres: ({
             genre: {
@@ -78,14 +78,14 @@ export declare class TitlesService {
                 name: string;
             };
         } & {
-            titleId: string;
             genreId: number;
+            titleId: string;
         })[];
     } & {
+        type: string;
         id: string;
         name: string;
         tmdbId: number;
-        type: string;
         synopsis: string | null;
         releaseYear: number | null;
         runtime: number | null;

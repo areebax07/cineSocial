@@ -12,15 +12,15 @@ export declare class RecommendationsService {
             forYou: any;
             fromFriends: {
                 recommendedBy: {
-                    id: string;
                     displayName: string;
+                    id: string;
                     avatarUrl: string | null;
                 };
                 friendRating: number;
+                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
-                type: string;
                 synopsis: string | null;
                 releaseYear: number | null;
                 runtime: number | null;
@@ -34,10 +34,10 @@ export declare class RecommendationsService {
     }>;
     submitFeedback(userId: string, dto: RecommendationFeedbackDto): Promise<{
         title: {
+            type: string;
             id: string;
             name: string;
             tmdbId: number;
-            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -48,17 +48,17 @@ export declare class RecommendationsService {
         };
     } & {
         id: string;
+        createdAt: Date;
         titleId: string;
         userId: string;
-        createdAt: Date;
         action: string;
     }>;
     getMyFeedback(userId: string): Promise<({
         title: {
+            type: string;
             id: string;
             name: string;
             tmdbId: number;
-            type: string;
             synopsis: string | null;
             releaseYear: number | null;
             runtime: number | null;
@@ -69,9 +69,9 @@ export declare class RecommendationsService {
         };
     } & {
         id: string;
+        createdAt: Date;
         titleId: string;
         userId: string;
-        createdAt: Date;
         action: string;
     })[]>;
     removeFeedback(userId: string, titleId: string): Promise<{

@@ -23,8 +23,8 @@ export declare class SocialService {
         items: {
             followedAt: Date;
             isFollowedByMe: boolean;
-            id: string;
             displayName: string;
+            id: string;
             bio: string | null;
             avatarUrl: string | null;
         }[];
@@ -37,8 +37,8 @@ export declare class SocialService {
         items: {
             followedAt: Date;
             isFollowedByMe: boolean;
-            id: string;
             displayName: string;
+            id: string;
             bio: string | null;
             avatarUrl: string | null;
         }[];
@@ -50,8 +50,8 @@ export declare class SocialService {
         totalPages: number;
         items: {
             isFollowing: boolean;
-            id: string;
             displayName: string;
+            id: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
@@ -63,15 +63,15 @@ export declare class SocialService {
             id: string;
             createdAt: Date;
             user: {
-                id: string;
                 displayName: string;
+                id: string;
                 avatarUrl: string | null;
             };
             title: {
+                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
-                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
             };
@@ -84,15 +84,15 @@ export declare class SocialService {
             id: string;
             createdAt: Date;
             user: {
-                id: string;
                 displayName: string;
+                id: string;
                 avatarUrl: string | null;
             };
             title: {
+                type: string;
                 id: string;
                 name: string;
                 tmdbId: number;
-                type: string;
                 releaseYear: number | null;
                 posterUrl: string | null;
             };

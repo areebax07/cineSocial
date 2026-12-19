@@ -818,11 +818,11 @@ export default function TitleDetailsPage() {
               Top Cast
             </h2>
             <div className="flex gap-5 overflow-x-auto pb-3 scrollbar-none">
-              {titleData.cast.map((actor) => (
-                <div
-                  key={actor.id}
-                  className="w-28 shrink-0 text-center sm:w-32"
-                >
+             {titleData.cast.map((actor, idx) => (
+  <div
+    key={`${actor.id}-${idx}`}
+    className="w-28 shrink-0 text-center sm:w-32"
+  >
                   <div className="mx-auto h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-[#18181C] shadow-lg sm:h-28 sm:w-28">
                     {actor.profileUrl ? (
                       <img

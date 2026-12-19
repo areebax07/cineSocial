@@ -9,9 +9,9 @@ export declare class AuthService {
     register(dto: RegisterDto): Promise<{
         accessToken: string;
         user: {
-            id: string;
             email: string;
             displayName: string;
+            id: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
@@ -25,9 +25,9 @@ export declare class AuthService {
     login(dto: LoginDto): Promise<{
         accessToken: string;
         user: {
-            id: string;
             email: string;
             displayName: string;
+            id: string;
             bio: string | null;
             avatarUrl: string | null;
             favouriteGenres: string[];
