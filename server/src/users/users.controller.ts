@@ -29,6 +29,7 @@ import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { TasteQuizDto } from './dto/taste-quiz.dto.js';
 import { UpdatePrivacyDto } from './dto/update-privacy.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -99,6 +100,12 @@ export class UsersController {
   @ApiOperation({ summary: 'Update profile visibility and call permissions' })
   updatePrivacy(@Req() req: any, @Body() dto: UpdatePrivacyDto) {
     return this.usersService.updatePrivacy(req.user.id, dto);
+  }
+
+  @Patch('me/password')
+  @ApiOperation({ summary: 'Change current user password' })
+  changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
+    return this.usersService.changePassword(req.user.id, dto);
   }
 
   @Get('search')

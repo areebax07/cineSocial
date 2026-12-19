@@ -20,6 +20,7 @@ import { UsersService } from './users.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { TasteQuizDto } from './dto/taste-quiz.dto.js';
 import { UpdatePrivacyDto } from './dto/update-privacy.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
@@ -43,6 +44,9 @@ let UsersController = class UsersController {
     }
     updatePrivacy(req, dto) {
         return this.usersService.updatePrivacy(req.user.id, dto);
+    }
+    changePassword(req, dto) {
+        return this.usersService.changePassword(req.user.id, dto);
     }
     searchUsers(q, req) {
         return this.usersService.searchUsers(q, req.user.id);
@@ -126,6 +130,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, UpdatePrivacyDto]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "updatePrivacy", null);
+__decorate([
+    Patch('me/password'),
+    ApiOperation({ summary: 'Change current user password' }),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, ChangePasswordDto]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "changePassword", null);
 __decorate([
     Get('search'),
     ApiOperation({ summary: 'Search active users by display name or email' }),

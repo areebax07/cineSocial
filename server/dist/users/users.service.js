@@ -7,7 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
 let UsersService = class UsersService {
     prisma;
@@ -77,6 +78,24 @@ let UsersService = class UsersService {
         });
         const { passwordHash, ...safeUser } = updated;
         return safeUser;
+    }
+    async changePassword(userId, dto) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+        if (!user || user.status !== 'active') {
+            throw new NotFoundException('User not found');
+        }
+        const valid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+        if (!valid) {
+            throw new UnauthorizedException('Current password is incorrect');
+        }
+        const newHash = await bcrypt.hash(dto.newPassword, 10);
+        await this.prisma.user.update({
+            where: { id: userId },
+            data: { passwordHash: newHash },
+        });
+        return { message: 'Password updated successfully' };
     }
     async searchUsers(query, currentUserId) {
         const q = (query || '').trim();
