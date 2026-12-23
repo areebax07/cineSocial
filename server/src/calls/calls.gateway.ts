@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  HttpException,
-  Logger,
-  ValidationPipe,
-} from '@nestjs/common';
+import { HttpException, Logger, ValidationPipe } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -14,11 +9,10 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { CallsService } from './calls.service.js';
+import { LivekitService } from './livekit.service.js';
 import { StartCallDto } from './dto/start-call.dto.js';
 import { CallIdDto } from './dto/call-id.dto.js';
 import { MuteCallDto } from './dto/mute-call.dto.js';
-import { SignalDto } from './dto/signal.dto.js';
-import { IceCandidateDto } from './dto/ice-candidate.dto.js';
 
 const RING_TIMEOUT_MS = 30_000;
 const callRoom = (callId: string) => `call:${callId}`;
@@ -34,7 +28,10 @@ export class CallsGateway implements OnGatewayDisconnect {
   private readonly validator = new ValidationPipe({ whitelist: true, transform: true });
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  constructor(private calls: CallsService) {}
+  constructor(
+    private calls: CallsService,
+    private livekit: LivekitService,
+  ) {}
 
   // ---------- helpers ----------
 
@@ -95,20 +92,6 @@ export class CallsGateway implements OnGatewayDisconnect {
     return result;
   }
 
-  private relay(
-    userId: string,
-    callId: string,
-    to: string,
-    event: string,
-    data: Record<string, unknown>,
-  ) {
-    if (!this.calls.isInCall(callId, userId) || !this.calls.isInCall(callId, to)) {
-      throw new ForbiddenException('You and the recipient must both be in the call');
-    }
-    this.server.to(userRoom(to)).emit(event, { callId, from: userId, ...data });
-    return {};
-  }
-
   private async onRingTimeout(callId: string) {
     this.timers.delete(callId);
     try {
@@ -128,11 +111,13 @@ export class CallsGateway implements OnGatewayDisconnect {
 
   // ---------- call lifecycle ----------
 
+  // Ack: { ok, call, livekit: { url, room, token } }
   @SubscribeMessage('call:start')
   onStart(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
     return this.handle(client, async (userId) => {
       const dto = await this.parse(StartCallDto, payload);
       const { call, calleeIds } = await this.calls.startCall(userId, dto);
+      const livekit = await this.livekit.createToken(call.id, userId);
 
       await client.join(callRoom(call.id));
       this.track(client, call.id);
@@ -144,22 +129,23 @@ export class CallsGateway implements OnGatewayDisconnect {
         call.id,
         setTimeout(() => void this.onRingTimeout(call.id), RING_TIMEOUT_MS),
       );
-      return { call };
+      return { call, livekit };
     });
   }
 
-  // Callee picks up. The ack lists `peers` so the joiner knows whom to send offers to.
+  // Callee picks up. Ack: { ok, call, peers, livekit: { url, room, token } }
   @SubscribeMessage('call:accept')
   onAccept(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
     return this.handle(client, async (userId) => {
       const { callId } = await this.parse(CallIdDto, payload);
       const { call, peers } = await this.calls.acceptCall(userId, callId);
+      const livekit = await this.livekit.createToken(callId, userId);
 
       this.clearTimer(callId);
       await client.join(callRoom(callId));
       this.track(client, callId);
       client.to(callRoom(callId)).emit('call:participant-joined', { callId, userId });
-      return { call, peers };
+      return { call, peers, livekit };
     });
   }
 
@@ -190,6 +176,7 @@ export class CallsGateway implements OnGatewayDisconnect {
     });
   }
 
+  // Audio/video is muted client-side in LiveKit; this persists + broadcasts the state.
   @SubscribeMessage('call:mute')
   onMute(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
     return this.handle(client, async (userId) => {
@@ -201,34 +188,6 @@ export class CallsGateway implements OnGatewayDisconnect {
         muted: dto.muted,
       });
       return result;
-    });
-  }
-
-  // ---------- WebRTC signaling relay (SDP + ICE) ----------
-
-  @SubscribeMessage('call:offer')
-  onOffer(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
-    return this.handle(client, async (userId) => {
-      const dto = await this.parse(SignalDto, payload);
-      return this.relay(userId, dto.callId, dto.to, 'call:offer', { sdp: dto.sdp });
-    });
-  }
-
-  @SubscribeMessage('call:answer')
-  onAnswer(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
-    return this.handle(client, async (userId) => {
-      const dto = await this.parse(SignalDto, payload);
-      return this.relay(userId, dto.callId, dto.to, 'call:answer', { sdp: dto.sdp });
-    });
-  }
-
-  @SubscribeMessage('call:ice-candidate')
-  onIce(@ConnectedSocket() client: Socket, @MessageBody() payload: unknown) {
-    return this.handle(client, async (userId) => {
-      const dto = await this.parse(IceCandidateDto, payload);
-      return this.relay(userId, dto.callId, dto.to, 'call:ice-candidate', {
-        candidate: dto.candidate,
-      });
     });
   }
 
