@@ -11,15 +11,12 @@ import {
   Clock,
   Eye,
   Film,
-  Heart,
   Loader2,
-  MessageSquare,
   Play,
   Radio,
   Search,
   Send,
   Star,
-  Trash2,
   Tv,
   UserPlus,
   Users,
@@ -27,6 +24,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/auth-context';
+import { ReviewSection } from '@/components/reviews/review-section';
 
 interface TitleDetailsData {
   id: string;
@@ -72,34 +70,6 @@ interface TitleDetailsData {
     average: number;
     count: number;
   };
-}
-
-interface ReviewItem {
-  id: string;
-  rating: number;
-  body: string;
-  createdAt: string;
-  user: {
-    id: string;
-    displayName: string;
-    avatarUrl?: string | null;
-  };
-  _count?: {
-    likes: number;
-    comments: number;
-  };
-  likedByMe?: boolean;
-  comments?: {
-    id: string;
-    body?: string;
-    content?: string;
-    createdAt: string;
-    user: {
-      id: string;
-      displayName: string;
-      avatarUrl?: string | null;
-    };
-  }[];
 }
 
 interface FriendUser {
@@ -150,48 +120,7 @@ export default function TitleDetailsPage() {
 
   const [activeTab, setActiveTab] = useState<'similar' | 'reviews'>('similar');
 
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
-  const [loadingReviews, setLoadingReviews] = useState(false);
-  const [myRating, setMyRating] = useState<number>(5);
-  const [hoverRating, setHoverRating] = useState<number>(0);
-  const [myReviewBody, setMyReviewBody] = useState('');
-  const [submittingReview, setSubmittingReview] = useState(false);
-  const [reviewError, setReviewError] = useState('');
-
-  const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
-  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
-  const [sendingComment, setSendingComment] = useState<Record<string, boolean>>(
-    {},
-  );
-
-  const fetchReviews = useCallback(async (titleUuid: string) => {
-    setLoadingReviews(true);
-    try {
-      let payload: any = null;
-      try {
-        const res = await api.get(`/reviews/title/${titleUuid}`);
-        payload = res.data;
-      } catch {
-        const fallbackRes = await api.get('/reviews', {
-          params: { titleId: titleUuid },
-        });
-        payload = fallbackRes.data;
-      }
-
-      const list = Array.isArray(payload)
-        ? payload
-        : payload?.reviews ||
-          payload?.data ||
-          payload?.items ||
-          payload?.results ||
-          [];
-      setReviews(list);
-    } catch {
-      setReviews([]);
-    } finally {
-      setLoadingReviews(false);
-    }
-  }, []);
+  const [reviewCount, setReviewCount] = useState(0);
 
   const syncWatchlistStatus = useCallback(
     async (titleUuid: string, currentTmdbId: number) => {
@@ -234,7 +163,6 @@ export default function TitleDetailsPage() {
         if (!mounted) return;
         const data: TitleDetailsData = res.data;
         setTitleData(data);
-        fetchReviews(data.id);
         syncWatchlistStatus(data.id, data.tmdbId);
       })
       .catch((err) => {
@@ -250,7 +178,7 @@ export default function TitleDetailsPage() {
     return () => {
       mounted = false;
     };
-  }, [mediaType, tmdbId, fetchReviews, syncWatchlistStatus]);
+  }, [mediaType, tmdbId, syncWatchlistStatus]);
 
   const fetchFriendOptions = useCallback(
     async (queryText: string) => {
@@ -382,110 +310,6 @@ export default function TitleDetailsPage() {
       } catch {}
     } finally {
       setWatchlistBusy(false);
-    }
-  };
-
-  const handlePostReview = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!titleData || !myReviewBody.trim()) return;
-    setSubmittingReview(true);
-    setReviewError('');
-
-    try {
-      const res = await api.post('/reviews', {
-        titleId: titleData.id,
-        rating: myRating,
-        body: myReviewBody.trim(),
-      });
-
-      const created = res.data?.review || res.data;
-      if (created && created.id) {
-        const normalizedReview: ReviewItem = {
-          ...created,
-          rating: created.rating ?? myRating,
-          body: created.body ?? myReviewBody.trim(),
-          user: created.user || {
-            id: user?.id || 'me',
-            displayName: user?.displayName || 'You',
-            avatarUrl: user?.avatarUrl || null,
-          },
-          _count: created._count || { likes: 0, comments: 0 },
-          comments: created.comments || [],
-        };
-        setReviews((prev) => [
-          normalizedReview,
-          ...prev.filter((r) => r.id !== normalizedReview.id),
-        ]);
-      }
-
-      setMyReviewBody('');
-      await fetchReviews(titleData.id);
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        'Could not post review (you may have already reviewed this title).';
-      setReviewError(Array.isArray(msg) ? msg[0] : msg);
-    } finally {
-      setSubmittingReview(false);
-    }
-  };
-
-  const handleToggleLike = async (reviewId: string) => {
-    try {
-      await api.post(`/reviews/${reviewId}/like`);
-      if (titleData) await fetchReviews(titleData.id);
-    } catch {}
-  };
-
-  const handleDeleteReview = async (reviewId: string) => {
-    try {
-      await api.delete(`/reviews/${reviewId}`);
-      if (titleData) await fetchReviews(titleData.id);
-    } catch {}
-  };
-
-  const handleAddComment = async (reviewId: string) => {
-    const text = (commentDrafts[reviewId] || '').trim();
-    if (!text || !titleData) return;
-
-    setSendingComment((prev) => ({ ...prev, [reviewId]: true }));
-    try {
-      const res = await api.post(`/reviews/${reviewId}/comments`, {
-        body: text,
-      });
-
-      const created = res.data?.comment || res.data;
-      const newReply = {
-        id: created?.id || `temp-${Date.now()}`,
-        body: created?.body || created?.content || text,
-        createdAt: created?.createdAt || new Date().toISOString(),
-        user: created?.user || {
-          id: user?.id || 'me',
-          displayName: user?.displayName || 'You',
-          avatarUrl: user?.avatarUrl || null,
-        },
-      };
-
-      setReviews((prev) =>
-        prev.map((r) =>
-          r.id === reviewId
-            ? {
-                ...r,
-                comments: [...(r.comments || []), newReply],
-                _count: {
-                  likes: r._count?.likes ?? 0,
-                  comments: (r._count?.comments ?? r.comments?.length ?? 0) + 1,
-                },
-              }
-            : r,
-        ),
-      );
-
-      setCommentDrafts((prev) => ({ ...prev, [reviewId]: '' }));
-    } catch (err) {
-      console.error('Failed to post reply:', err);
-    } finally {
-      setSendingComment((prev) => ({ ...prev, [reviewId]: false }));
     }
   };
 
@@ -879,7 +703,7 @@ export default function TitleDetailsPage() {
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              Community Reviews ({reviews.length})
+              Community Reviews ({reviewCount})
               {activeTab === 'reviews' && (
                 <motion.div
                   layoutId="titleDetailTab"
@@ -927,228 +751,16 @@ export default function TitleDetailsPage() {
                 </Link>
               ))}
             </div>
-          ) : (
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <form
-                  onSubmit={handlePostReview}
-                  className="rounded-3xl border border-white/[0.12] bg-[#111114]/85 p-6 backdrop-blur-xl"
-                >
-                  <h3 className="font-serif-editorial text-2xl text-white">
-                    Log Your Take
-                  </h3>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    Rate {titleData.name} from 1 to 5 stars and share your
-                    review with the club.
-                  </p>
-
-                  <div className="mt-4 flex items-center gap-1.5">
-                    {[1, 2, 3, 4, 5].map((starVal) => {
-                      const active = (hoverRating || myRating) >= starVal;
-                      return (
-                        <button
-                          key={starVal}
-                          type="button"
-                          onMouseEnter={() => setHoverRating(starVal)}
-                          onMouseLeave={() => setHoverRating(0)}
-                          onClick={() => setMyRating(starVal)}
-                          className="p-1 transition-transform hover:scale-110"
-                        >
-                          <Star
-                            className={`h-6 w-6 ${
-                              active
-                                ? 'fill-[#E5A93B] text-[#E5A93B]'
-                                : 'text-zinc-600'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                    <span className="ml-2 font-mono-meta text-xs text-[#E5A93B]">
-                      {hoverRating || myRating}.0 / 5.0
-                    </span>
-                  </div>
-
-                  <textarea
-                    rows={4}
-                    required
-                    value={myReviewBody}
-                    onChange={(e) => setMyReviewBody(e.target.value)}
-                    placeholder="What stood out—the cinematography, pacing, performances, or ending?"
-                    className="mt-4 w-full rounded-2xl border border-white/[0.08] bg-[#18181C] p-3.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#E5A93B]/60"
-                  />
-
-                  {reviewError && (
-                    <p className="mt-2 text-xs text-rose-400">{reviewError}</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submittingReview || !myReviewBody.trim()}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E5A93B] py-3 text-sm font-semibold text-[#09090B] transition-all hover:bg-[#f0b74c] disabled:opacity-50"
-                  >
-                    {submittingReview ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4" />
-                        <span>Publish Review</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              </div>
-
-              <div className="space-y-4 lg:col-span-7">
-                {loadingReviews ? (
-                  <div className="flex justify-center py-12">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#E5A93B]" />
-                  </div>
-                ) : reviews.length === 0 ? (
-                  <div className="rounded-3xl border border-dashed border-white/15 bg-[#111114]/70 p-10 text-center backdrop-blur-md">
-                    <p className="font-serif-editorial text-2xl text-white">
-                      No reviews yet
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      Be the first CineSocial member to rate and review{' '}
-                      {titleData.name}.
-                    </p>
-                  </div>
-                ) : (
-                  reviews.map((rev) => {
-                    const isMine = user?.id === rev.user?.id;
-                    const commentsExpanded = !!openComments[rev.id];
-
-                    return (
-                      <div
-                        key={rev.id}
-                        className="rounded-3xl border border-white/[0.12] bg-[#111114]/85 p-5 backdrop-blur-xl"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5A93B]/20 font-semibold text-[#E5A93B]">
-                              {rev.user?.displayName?.charAt(0) || 'C'}
-                            </div>
-                            <div>
-                              <p className="text-sm font-semibold text-white">
-                                {rev.user?.displayName || 'Member'}
-                              </p>
-                              <div className="flex items-center gap-1">
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                  <Star
-                                    key={s}
-                                    className={`h-3 w-3 ${
-                                      s <= rev.rating
-                                        ? 'fill-[#E5A93B] text-[#E5A93B]'
-                                        : 'text-zinc-700'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-
-                          {isMine && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteReview(rev.id)}
-                              title="Delete review"
-                              className="text-zinc-500 transition-colors hover:text-rose-400"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
-
-                        <p className="mt-3 text-sm leading-relaxed text-zinc-200">
-                          {rev.body}
-                        </p>
-
-                        <div className="mt-4 flex items-center gap-4 border-t border-white/[0.08] pt-3 text-xs text-zinc-400">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleLike(rev.id)}
-                            className={`inline-flex items-center gap-1.5 transition-colors ${
-                              rev.likedByMe
-                                ? 'text-rose-400'
-                                : 'hover:text-white'
-                            }`}
-                          >
-                            <Heart
-                              className={`h-3.5 w-3.5 ${
-                                rev.likedByMe ? 'fill-current' : ''
-                              }`}
-                            />
-                            <span>{rev._count?.likes ?? 0}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setOpenComments((prev) => ({
-                                ...prev,
-                                [rev.id]: !prev[rev.id],
-                              }))
-                            }
-                            className="inline-flex items-center gap-1.5 hover:text-white"
-                          >
-                            <MessageSquare className="h-3.5 w-3.5" />
-                            <span>
-                              {rev.comments?.length ??
-                                rev._count?.comments ??
-                                0}{' '}
-                              Replies
-                            </span>
-                          </button>
-                        </div>
-
-                        {commentsExpanded && (
-                          <div className="mt-3 space-y-2.5 border-l-2 border-white/10 pl-3.5">
-                            {(rev.comments || []).map((c: any) => (
-                              <div
-                                key={c.id}
-                                className="rounded-xl bg-white/[0.04] px-3 py-2 text-xs"
-                              >
-                                <span className="font-semibold text-[#E5A93B]">
-                                  {c.user?.displayName || 'Member'}:{' '}
-                                </span>
-                                <span className="text-zinc-200">
-                                  {c.body || c.content}
-                                </span>
-                              </div>
-                            ))}
-
-                            <div className="flex gap-2 pt-1">
-                              <input
-                                type="text"
-                                value={commentDrafts[rev.id] || ''}
-                                onChange={(e) =>
-                                  setCommentDrafts((prev) => ({
-                                    ...prev,
-                                    [rev.id]: e.target.value,
-                                  }))
-                                }
-                                placeholder="Write a reply..."
-                                className="flex-1 rounded-xl border border-white/10 bg-[#18181C] px-3 py-1.5 text-xs text-white outline-none focus:border-[#E5A93B]/60"
-                              />
-                              <button
-                                type="button"
-                                disabled={sendingComment[rev.id]}
-                                onClick={() => handleAddComment(rev.id)}
-                                className="rounded-xl bg-[#E5A93B] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-                              >
-                                Reply
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          )}
+          ) : null}
+          {/* Kept mounted so the tab can show the review count */}
+          <div className={activeTab === 'reviews' ? '' : 'hidden'}>
+            <ReviewSection
+              key={titleData.id}
+              titleId={titleData.id}
+              titleName={titleData.name}
+              onCount={setReviewCount}
+            />
+          </div>
         </section>
       </div>
 
