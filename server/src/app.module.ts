@@ -14,6 +14,7 @@ import { CommunitiesModule } from './communities/communities.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { CallsModule } from './calls/calls.module.js';
 import { ScreeningsModule } from './screenings/screenings.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
