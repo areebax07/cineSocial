@@ -2,11 +2,12 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import { useAuth } from '@/context/auth-context';
 import { AmbientBackdrop } from '@/components/layout/ambient-backdrop';
 import { CinemaDock } from '@/components/layout/cinema-dock';
 import { TopCommandBar } from '@/components/layout/top-command-bar';
+import { CallProvider } from '@/components/calls/call-provider';
 
 export default function MainAppLayout({
   children,
@@ -37,6 +38,8 @@ export default function MainAppLayout({
   if (!user) return null;
 
   return (
+    <MotionConfig reducedMotion="user">
+    <CallProvider>
     <div className="relative min-h-screen bg-[#09090B] text-[#F4F4F6]">
       <AmbientBackdrop />
       <CinemaDock />
@@ -52,5 +55,7 @@ export default function MainAppLayout({
         </motion.main>
       </div>
     </div>
+    </CallProvider>
+    </MotionConfig>
   );
 }
