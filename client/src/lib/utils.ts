@@ -19,7 +19,13 @@ export function getBackdropUrl(path?: string | null) {
 
 export function getAvatarUrl(url?: string | null) {
   if (!url) return null;
-  if (url.startsWith('http')) return url;
+  if (
+    url.startsWith('http') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
+    return url;
+  }
   const base = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000';
   return `${base}${url}`;
 }
