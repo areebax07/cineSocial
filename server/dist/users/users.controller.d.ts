@@ -13,9 +13,9 @@ export declare class UsersController {
             followers: number;
             following: number;
         };
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -26,9 +26,9 @@ export declare class UsersController {
         createdAt: Date;
     }>;
     updateProfile(req: any, dto: UpdateProfileDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -39,9 +39,9 @@ export declare class UsersController {
         createdAt: Date;
     }>;
     uploadAvatar(req: any, file: Express.Multer.File): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -52,9 +52,9 @@ export declare class UsersController {
         createdAt: Date;
     }>;
     saveTasteQuiz(req: any, dto: TasteQuizDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -65,9 +65,9 @@ export declare class UsersController {
         createdAt: Date;
     }>;
     updatePrivacy(req: any, dto: UpdatePrivacyDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -81,8 +81,8 @@ export declare class UsersController {
         message: string;
     }>;
     searchUsers(q: string, req: any): Promise<{
-        id: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -103,8 +103,8 @@ export declare class UsersController {
             followers: number;
             following: number;
         };
-        id: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];

@@ -11,26 +11,27 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 var CallsGateway_1;
-import { ForbiddenException, HttpException, Logger, ValidationPipe, } from '@nestjs/common';
+import { HttpException, Logger, ValidationPipe } from '@nestjs/common';
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer, } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { CallsService } from './calls.service.js';
+import { LivekitService } from './livekit.service.js';
 import { StartCallDto } from './dto/start-call.dto.js';
 import { CallIdDto } from './dto/call-id.dto.js';
 import { MuteCallDto } from './dto/mute-call.dto.js';
-import { SignalDto } from './dto/signal.dto.js';
-import { IceCandidateDto } from './dto/ice-candidate.dto.js';
 const RING_TIMEOUT_MS = 30_000;
 const callRoom = (callId) => `call:${callId}`;
 const userRoom = (userId) => `user:${userId}`;
 let CallsGateway = CallsGateway_1 = class CallsGateway {
     calls;
+    livekit;
     server;
     logger = new Logger(CallsGateway_1.name);
     validator = new ValidationPipe({ whitelist: true, transform: true });
     timers = new Map();
-    constructor(calls) {
+    constructor(calls, livekit) {
         this.calls = calls;
+        this.livekit = livekit;
     }
     async handle(client, fn) {
         try {
@@ -81,13 +82,6 @@ let CallsGateway = CallsGateway_1 = class CallsGateway {
         }
         return result;
     }
-    relay(userId, callId, to, event, data) {
-        if (!this.calls.isInCall(callId, userId) || !this.calls.isInCall(callId, to)) {
-            throw new ForbiddenException('You and the recipient must both be in the call');
-        }
-        this.server.to(userRoom(to)).emit(event, { callId, from: userId, ...data });
-        return {};
-    }
     async onRingTimeout(callId) {
         this.timers.delete(callId);
         try {
@@ -109,24 +103,26 @@ let CallsGateway = CallsGateway_1 = class CallsGateway {
         return this.handle(client, async (userId) => {
             const dto = await this.parse(StartCallDto, payload);
             const { call, calleeIds } = await this.calls.startCall(userId, dto);
+            const livekit = await this.livekit.createToken(call.id, userId);
             await client.join(callRoom(call.id));
             this.track(client, call.id);
             for (const id of calleeIds) {
                 this.server.to(userRoom(id)).emit('call:incoming', { call, from: userId });
             }
             this.timers.set(call.id, setTimeout(() => void this.onRingTimeout(call.id), RING_TIMEOUT_MS));
-            return { call };
+            return { call, livekit };
         });
     }
     onAccept(client, payload) {
         return this.handle(client, async (userId) => {
             const { callId } = await this.parse(CallIdDto, payload);
             const { call, peers } = await this.calls.acceptCall(userId, callId);
+            const livekit = await this.livekit.createToken(callId, userId);
             this.clearTimer(callId);
             await client.join(callRoom(callId));
             this.track(client, callId);
             client.to(callRoom(callId)).emit('call:participant-joined', { callId, userId });
-            return { call, peers };
+            return { call, peers, livekit };
         });
     }
     onDecline(client, payload) {
@@ -161,26 +157,6 @@ let CallsGateway = CallsGateway_1 = class CallsGateway {
                 muted: dto.muted,
             });
             return result;
-        });
-    }
-    onOffer(client, payload) {
-        return this.handle(client, async (userId) => {
-            const dto = await this.parse(SignalDto, payload);
-            return this.relay(userId, dto.callId, dto.to, 'call:offer', { sdp: dto.sdp });
-        });
-    }
-    onAnswer(client, payload) {
-        return this.handle(client, async (userId) => {
-            const dto = await this.parse(SignalDto, payload);
-            return this.relay(userId, dto.callId, dto.to, 'call:answer', { sdp: dto.sdp });
-        });
-    }
-    onIce(client, payload) {
-        return this.handle(client, async (userId) => {
-            const dto = await this.parse(IceCandidateDto, payload);
-            return this.relay(userId, dto.callId, dto.to, 'call:ice-candidate', {
-                candidate: dto.candidate,
-            });
         });
     }
     async handleDisconnect(client) {
@@ -242,33 +218,10 @@ __decorate([
     __metadata("design:paramtypes", [Socket, Object]),
     __metadata("design:returntype", void 0)
 ], CallsGateway.prototype, "onMute", null);
-__decorate([
-    SubscribeMessage('call:offer'),
-    __param(0, ConnectedSocket()),
-    __param(1, MessageBody()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Socket, Object]),
-    __metadata("design:returntype", void 0)
-], CallsGateway.prototype, "onOffer", null);
-__decorate([
-    SubscribeMessage('call:answer'),
-    __param(0, ConnectedSocket()),
-    __param(1, MessageBody()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Socket, Object]),
-    __metadata("design:returntype", void 0)
-], CallsGateway.prototype, "onAnswer", null);
-__decorate([
-    SubscribeMessage('call:ice-candidate'),
-    __param(0, ConnectedSocket()),
-    __param(1, MessageBody()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Socket, Object]),
-    __metadata("design:returntype", void 0)
-], CallsGateway.prototype, "onIce", null);
 CallsGateway = CallsGateway_1 = __decorate([
     WebSocketGateway({ cors: { origin: true } }),
-    __metadata("design:paramtypes", [CallsService])
+    __metadata("design:paramtypes", [CallsService,
+        LivekitService])
 ], CallsGateway);
 export { CallsGateway };
 //# sourceMappingURL=calls.gateway.js.map

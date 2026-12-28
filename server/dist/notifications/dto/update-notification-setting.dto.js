@@ -7,26 +7,24 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { ApiProperty } from '@nestjs/swagger';
-import { IsObject, IsUUID } from 'class-validator';
-export class IceCandidateDto {
-    callId;
-    to;
-    candidate;
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+export class UpdateNotificationSettingDto {
+    eventType;
+    channel = 'in_app';
+    isEnabled;
 }
 __decorate([
-    ApiProperty(),
-    IsUUID(),
+    IsString(),
+    MaxLength(64),
     __metadata("design:type", String)
-], IceCandidateDto.prototype, "callId", void 0);
+], UpdateNotificationSettingDto.prototype, "eventType", void 0);
 __decorate([
-    ApiProperty({ description: 'Recipient user id' }),
-    IsUUID(),
+    IsOptional(),
+    IsIn(['in_app', 'email', 'push']),
     __metadata("design:type", String)
-], IceCandidateDto.prototype, "to", void 0);
+], UpdateNotificationSettingDto.prototype, "channel", void 0);
 __decorate([
-    ApiProperty({ description: 'RTCIceCandidateInit' }),
-    IsObject(),
-    __metadata("design:type", Object)
-], IceCandidateDto.prototype, "candidate", void 0);
-//# sourceMappingURL=ice-candidate.dto.js.map
+    IsBoolean(),
+    __metadata("design:type", Boolean)
+], UpdateNotificationSettingDto.prototype, "isEnabled", void 0);
+//# sourceMappingURL=update-notification-setting.dto.js.map

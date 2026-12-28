@@ -1,13 +1,15 @@
 import { OnGatewayDisconnect } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { CallsService } from './calls.service.js';
+import { LivekitService } from './livekit.service.js';
 export declare class CallsGateway implements OnGatewayDisconnect {
     private calls;
+    private livekit;
     server: Server;
     private readonly logger;
     private readonly validator;
     private readonly timers;
-    constructor(calls: CallsService);
+    constructor(calls: CallsService, livekit: LivekitService);
     private handle;
     private parse;
     private fail;
@@ -15,7 +17,6 @@ export declare class CallsGateway implements OnGatewayDisconnect {
     private clearTimer;
     private endRoom;
     private leaveAndAnnounce;
-    private relay;
     private onRingTimeout;
     onStart(client: Socket, payload: unknown): Promise<{
         ok: boolean;
@@ -42,24 +43,6 @@ export declare class CallsGateway implements OnGatewayDisconnect {
         ok: boolean;
     }>;
     onMute(client: Socket, payload: unknown): Promise<{
-        ok: boolean;
-        error: any;
-    } | {
-        ok: boolean;
-    }>;
-    onOffer(client: Socket, payload: unknown): Promise<{
-        ok: boolean;
-        error: any;
-    } | {
-        ok: boolean;
-    }>;
-    onAnswer(client: Socket, payload: unknown): Promise<{
-        ok: boolean;
-        error: any;
-    } | {
-        ok: boolean;
-    }>;
-    onIce(client: Socket, payload: unknown): Promise<{
         ok: boolean;
         error: any;
     } | {

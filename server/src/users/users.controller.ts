@@ -67,7 +67,7 @@ export class UsersController {
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
-        destination: './uploads/avatars',
+        destination: process.env.VERCEL ? '/tmp/uploads/avatars' : './uploads/avatars',
         filename: (_req, file, cb) => {
           const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
           cb(null, `avatar-${uniqueSuffix}${extname(file.originalname)}`);

@@ -13,9 +13,9 @@ export declare class UsersService {
             followers: number;
             following: number;
         };
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -26,9 +26,9 @@ export declare class UsersService {
         createdAt: Date;
     }>;
     updateProfile(userId: string, dto: UpdateProfileDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -39,9 +39,9 @@ export declare class UsersService {
         createdAt: Date;
     }>;
     updateAvatarFile(userId: string, filePath: string): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -52,9 +52,9 @@ export declare class UsersService {
         createdAt: Date;
     }>;
     saveTasteQuiz(userId: string, dto: TasteQuizDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -65,9 +65,9 @@ export declare class UsersService {
         createdAt: Date;
     }>;
     updatePrivacy(userId: string, dto: UpdatePrivacyDto): Promise<{
-        id: string;
         email: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -81,8 +81,8 @@ export declare class UsersService {
         message: string;
     }>;
     searchUsers(query: string, currentUserId: string): Promise<{
-        id: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
@@ -103,8 +103,8 @@ export declare class UsersService {
             followers: number;
             following: number;
         };
-        id: string;
         displayName: string;
+        id: string;
         bio: string | null;
         avatarUrl: string | null;
         favouriteGenres: string[];
